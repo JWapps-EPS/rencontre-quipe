@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rencontre tennis</title>
+<meta name="claude:search" content="Application pour organiser une rencontre de tennis dans n'importe quel club : inscription des joueurs avec année de naissance et niveau, création d'équipes équilibrées par âge ou par niveau avec couleurs de maillot, ajout d'épreuves simples ou de matchs par niveau répartis sur plusieurs terrains. Elle compte les points de chaque équipe et affiche le classement en temps réel. Interface en onglets, bandeau bleu ciel, accents orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f8fc,#0b1726);--card:light-dark(#fff,#13233a);--ink:light-dark(#10223a,#e8f1fa);--mut:light-dark(#5a6b80,#9fb2c8);--sky:light-dark(#3a9fd8,#1d5f8c);--acc:#ff7a1a;--line:light-dark(#dbe6f0,#25395a);--soft:light-dark(#eaf4fb,#182b46)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0 0 10px}
+input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
+input,select{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:42px}
+button{cursor:pointer;border:0;border-radius:8px;padding:9px 14px;min-height:44px;background:var(--sky);color:#fff;font-weight:600}
+button.sec{background:var(--soft);color:var(--ink)}button.del{background:transparent;color:#d33;border:1px solid var(--line)}
+button.armed{background:#d33!important;color:#fff!important}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--sky);color:#fff;padding:18px 16px 14px}
+header .in{max-width:1100px;margin:auto}
+header h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.sw button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid rgba(0,0,0,.25)}.sw button.on{outline:3px solid var(--acc);outline-offset:2px}
+#chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px 5px 6px;display:flex;align-items:center;gap:6px;font-weight:600}
+.chip .pos{background:#fff;color:#10223a;border-radius:999px;width:24px;height:24px;display:grid;place-items:center;font-size:13px}
+.chip.first .pos{background:var(--acc);color:#fff}
+nav{display:flex;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{background:none;color:var(--mut);border-radius:0;border-bottom:3px solid transparent;white-space:nowrap;flex:1 0 auto}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc)}
+</style>
+<header><div class="in"><h1>Rencontre tennis</h1><div id="chips"></div></div></header>
+<nav id="nav"></nav>
+
+<style>
+main{max-width:1100px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.3);vertical-align:-3px;margin-right:6px;flex:none}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.mut{color:var(--mut);font-size:14px}.abs{opacity:.45}
+.court{background:var(--soft);border-radius:10px;padding:10px}
+.court .t{font-size:13px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.pl{display:flex;align-items:center;gap:4px;width:100%;background:var(--card);color:var(--ink);border:2px solid var(--line);margin-top:6px;text-align:left;font-weight:400}
+.pl.win{border-color:var(--acc);background:var(--acc);color:#fff;font-weight:700}
+.big{font-family:Outfit,sans-serif;font-size:28px;color:var(--acc)}
+.pts{font-family:Outfit,sans-serif;font-size:44px;line-height:1;margin:6px 0 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{background:var(--soft);color:var(--ink)}.seg button.on{background:var(--acc);color:#fff}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:10px}
+.choice button{text-align:left;padding:14px;background:var(--soft);color:var(--ink);font-weight:400}.choice b{display:block;font-size:17px;margin-bottom:4px}
+.member{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+.member select{min-height:34px;padding:4px;font-size:14px}
+.team{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.th{padding:14px 16px;border-bottom:1px solid var(--line)}.tt{font-family:Outfit,sans-serif;font-size:24px;font-weight:700;line-height:1.1}.ts{font-size:13px;opacity:.9;margin-top:4px}
+.te{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--soft)}
+.tl{margin:0;padding:6px 16px 10px 40px;font-size:17px}.tl li{padding:8px 0;border-bottom:1px solid var(--line)}.tl li:last-child{border-bottom:0}
+.li{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.li select{min-height:36px;padding:4px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#10223a;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:9;max-width:90vw}
+textarea{width:100%;min-height:100px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px}
+</style>
+<main id="main"></main>
+<div id="toast"></div>
+
+<script>
+{
+const KEY='rencontreClub_v2';
+const COLORS=[['Bleu','#2563eb'],['Rouge','#dc2626'],['Vert','#16a34a'],['Jaune','#facc15'],['Orange','#f97316'],['Violet','#7c3aed'],['Rose','#ec4899'],['Noir','#111827'],['Blanc','#ffffff'],['Gris','#9ca3af'],['Turquoise','#06b6d4'],['Marron','#92400e']];
+const TABS=[['ins','Inscription'],['eq','Équipes'],['ep','Épreuves'],['cl','Classement']];
+const fresh=()=>({players:[],teams:[1,2,3,4].map(i=>({id:i,name:'',color:COLORS[i-1][0]})),events:[],courts:6,tab:'ins',ev:null,nid:1000,bal:'age'});
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.players)S=fresh();
+let adding=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=id=>S.players.find(p=>p.id==id),T=id=>S.teams.find(t=>t.id==id),E=id=>S.events.find(e=>e.id==id);
+const hex=c=>(COLORS.find(x=>x[0]==c)||[0,'#bbb'])[1];
+const tn=t=>t?(t.name||t.color):'Sans équipe';
+const dot=tid=>`<span class="dot" style="background:${hex(T(tid)?.color)}"></span>`;
+const pn=id=>{const p=P(id);return p?esc(p.name):'<i>supprimé</i>'};
+const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+const fmt=v=>v==null||isNaN(v)?'–':String(Math.round(v*10)/10).replace('.',',');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)};
+const yearOf=t=>{const m=String(t).match(/^(?:\d{1,2}[\/.-]\d{1,2}[\/.-])?((?:19|20)\d{2})$/);return m?+m[1]:null};
+
+/* ---------- points ---------- */
+function evPts(e,tid){if(e.type=='simple')return e.pts[tid]||0;return e.m.filter(m=>m.w&&(m.w==m.a?m.ta:m.tb)==tid).length}
+function ranking(){return S.teams.map(t=>{const p=S.events.map(e=>evPts(e,t.id));return{t,p,tot:p.reduce((s,x)=>s+x,0)}}).sort((a,b)=>b.tot-a.tot)}
+function withPos(R){let pos=0,last=null;return R.map((r,i)=>{if(r.tot!==last){pos=i+1;last=r.tot}return{...r,pos}})}
+
+/* ---------- rendu ---------- */
+function render(){
+ $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${S.tab==k?'on':''}" data-tab="${k}">${l}</button>`).join('');
+ $('#main').innerHTML=({ins:vIns,eq:vEq,ep:vEp,cl:vCl}[S.tab]||vIns)();head()}
+function head(){
+ $('#chips').innerHTML=S.events.length?withPos(ranking()).map(r=>`<span class="chip ${r.pos==1&&r.tot>0?'first':''}"><span class="pos">${r.pos}</span>${dot(r.t.id)}${esc(tn(r.t))} · ${r.tot} pt${r.tot>1?'s':''}</span>`).join(''):''}
+
+function vIns(){const pr=S.players.filter(p=>p.present).length;
+ return `<div class="card"><h2>Inscrire un joueur</h2><div class="row"><input id="nn" placeholder="Prénom Nom" style="flex:1 1 200px">
+ <input id="nd" type="number" inputmode="numeric" placeholder="Année de naissance" style="width:190px">
+ <label class="row" style="gap:4px">Niveau <select id="nl">${[1,2,3,4,5].map(n=>`<option ${n==3?'selected':''}>${n}</option>`).join('')}</select></label>
+ <button data-act="addPlayer">+ Inscrire</button></div>
+ <details style="margin-top:12px"><summary>Coller une liste de joueurs</summary>
+ <p class="mut">Une ligne par joueur : nom, puis année de naissance, puis niveau 1 à 5 si tu le connais. Un copier-coller depuis un tableur marche aussi.</p>
+ <textarea id="paste" placeholder="Luca Chollier	2016	3&#10;Emma Ziolek	2017"></textarea><button data-act="paste" style="margin-top:8px">Ajouter la liste</button></details></div>
+ <div class="card"><h2>Joueurs inscrits <span class="mut">${pr} présent(s) sur ${S.players.length}</span></h2>
+ <p class="mut">Décoche « Présent » pour un absent : il ne sera pas placé dans les équipes ni dans les matchs. Niveau 1 = débutant, 5 = le plus fort.</p>
+ ${S.players.length?`<div class="scroll"><table><thead><tr><th>Présent</th><th>Nom</th><th>Année</th><th>Niveau</th><th></th></tr></thead><tbody>`+
+ S.players.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<tr class="${p.present?'':'abs'}">
+ <td><input type="checkbox" data-pp="${p.id}" ${p.present?'checked':''} style="width:24px;height:24px;min-height:0"></td>
+ <td><input value="${esc(p.name)}" data-pf="name:${p.id}" style="width:170px"></td>
+ <td><input type="number" inputmode="numeric" value="${esc(p.year??'')}" data-pf="year:${p.id}" style="width:90px"></td>
+ <td><select data-pf="level:${p.id}">${[1,2,3,4,5].map(n=>`<option ${n==p.level?'selected':''}>${n}</option>`).join('')}</select></td>
+ <td><button class="del" data-arm="delPlayer:${p.id}" aria-label="Supprimer">✕</button></td></tr>`).join('')+'</tbody></table></div>':'<p class="mut">Aucun joueur inscrit pour l’instant.</p>'}</div>
+ <div class="card"><h2>Sauvegarde</h2><p class="mut">Tout est enregistré dans ce navigateur. Pour passer sur un autre appareil, copie la sauvegarde puis colle-la de l’autre côté.</p>
+ <div class="row"><button class="sec" data-act="copy">Copier la sauvegarde</button><button class="sec" data-act="import">Charger le texte collé</button>
+ <label style="padding:10px 14px;border-radius:8px;background:var(--soft);cursor:pointer;font-weight:600">Ouvrir un fichier<input type="file" id="file" accept=".json,.txt" hidden></label>
+ <button class="del" data-arm="resetAll">Nouvelle rencontre (tout effacer)</button></div>
+ <textarea id="io" placeholder="Colle ici une sauvegarde…" style="margin-top:10px;font:13px monospace"></textarea></div>`}
+
+function teamStats(tid){const pl=S.players.filter(p=>p.team==tid&&p.present),ag=pl.map(p=>p.year).filter(a=>a);
+ return{n:pl.length,age:ag.length?ag.reduce((s,a)=>s+a,0)/ag.length:null,lvl:pl.length?pl.reduce((s,p)=>s+ +p.level,0)/pl.length:null}}
+let editT=false;
+const light=c=>['Jaune','Blanc','Gris','Turquoise'].includes(c);
+function vEq(){const opts=pid=>`<select data-mv="${pid}" aria-label="Changer d'équipe"><option value="">Sans équipe</option>${S.teams.map(t=>`<option value="${t.id}" ${P(pid).team==t.id?'selected':''}>${esc(tn(t))}</option>`).join('')}</select>`;
+ const none=S.players.filter(p=>p.present&&!T(p.team));
+ const card=t=>{const s=teamStats(t.id),pl=S.players.filter(p=>p.team==t.id&&p.present).sort((a,b)=>a.name.localeCompare(b.name));
+  return `<div class="team"><div class="th" style="background:${hex(t.color)};color:${light(t.color)?'#10223a':'#fff'}">
+  <div class="tt">${esc(t.name||'Équipe '+t.color)}</div><div class="ts">${s.n} joueur${s.n>1?'s':''} · année moy. ${s.age?String(Math.round(s.age*10)/10).replace('.',','):'–'} · niveau moy. ${fmt(s.lvl)}</div></div>
+  ${editT?`<div class="te"><input value="${esc(t.name)}" data-tname="${t.id}" placeholder="Nom de l’équipe (facultatif)" style="width:100%">
+  <div class="mut" style="margin-top:8px">Couleur du maillot :</div><div class="sw">${COLORS.map(c=>`<button class="${c[0]==t.color?'on':''}" style="background:${c[1]}" data-col="${t.id}:${c[0]}" title="${c[0]}" aria-label="Maillot ${c[0]}"></button>`).join('')}</div></div>`:''}
+  <ol class="tl">${pl.map(p=>`<li><div class="li"><span><b>${esc(p.name)}</b> <span class="mut">${p.year||'?'} · niv. ${p.level}</span></span>${editT?opts(p.id):''}</div></li>`).join('')||'<li class="mut">Aucun joueur</li>'}</ol></div>`};
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Équipes</h2>
+ <button class="${editT?'':'sec'}" data-act="editT">${editT?'Terminer':'Modifier (couleurs, noms, joueurs)'}</button></div>
+ <div class="row" style="margin-top:14px"><label class="row" style="gap:4px">Nombre d’équipes <select data-nteams>${[2,3,4,5,6,7,8].map(n=>`<option ${n==S.teams.length?'selected':''}>${n}</option>`).join('')}</select></label>
+ <span style="font-weight:600;margin-left:8px">Équilibrer selon :</span><div class="seg"><button class="${S.bal=='age'?'on':''}" data-bal="age">Les âges</button><button class="${S.bal=='lvl'?'on':''}" data-bal="lvl">Les niveaux</button></div>
+ <button data-arm="balance">Faire des équipes équilibrées</button></div>
+ <p class="mut" style="margin-bottom:0">Seuls les joueurs présents sont répartis. « Modifier » permet de changer la couleur du maillot, le nom de l’équipe, et de déplacer un joueur.</p></div>
+ ${none.length?`<div class="card" style="border:2px dashed var(--acc)"><h3>Sans équipe (${none.length})</h3>${none.map(p=>`<div class="member"><span><b>${esc(p.name)}</b> <span class="mut">${p.year||'?'} · niv. ${p.level}</span></span>${opts(p.id)}</div>`).join('')}</div>`:''}
+ <div class="grid">${S.teams.map(card).join('')}</div>`}
+
+function vEp(){
+ let h=`<div class="card"><h2>Épreuves</h2><div class="row">`+S.events.map(e=>`<button class="${e.id==S.ev&&!adding?'':'sec'}" data-ev="${e.id}">${esc(e.name)}</button>`).join('')+
+ `<button class="${adding?'':'sec'}" data-act="startAdd" aria-label="Ajouter une épreuve" style="font-size:22px;padding:4px 16px">+</button></div></div>`;
+ const e=E(S.ev);
+ if(adding||!e)return h+`<div class="card"><h2>Nouvelle épreuve</h2><input id="evName" placeholder="Nom de l’épreuve (ex. Jonglage)" style="width:100%">
+ <div class="choice"><button data-act="newEv:simple"><b>Épreuve simple</b>Tu ajoutes des points à la couleur de l’équipe.</button>
+ <button data-act="newEv:niv"><b>Match niveau</b>L’appli fait jouer des enfants de même niveau et de couleurs différentes. 1 point par match gagné.</button></div></div>`;
+ h+=`<div class="card"><div class="row"><input value="${esc(e.name)}" data-evname="${e.id}" style="flex:1 1 200px;font-weight:600" aria-label="Nom de l'épreuve">
+ <span class="mut">${e.type=='simple'?'Épreuve simple':'Match niveau'}</span><button class="del" data-arm="delEv:${e.id}">Supprimer l’épreuve</button></div></div>`;
+ return h+(e.type=='simple'?vSimple(e):vNiv(e))}
+
+function vSimple(e){return `<div class="grid">`+S.teams.map(t=>`<div class="card" style="border-top:6px solid ${hex(t.color)}"><h3>${dot(t.id)}${esc(tn(t))}</h3>
+ <div class="pts">${e.pts[t.id]||0}</div><div class="row">${[-1,1,2,5].map(n=>`<button class="${n<0?'sec':''}" data-add="${e.id}:${t.id}:${n}">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}
+ <input type="number" class="n" style="width:80px" value="${e.pts[t.id]||0}" data-set="${e.id}:${t.id}" aria-label="Points"></div></div>`).join('')+'</div>'}
+
+function vNiv(e){let rot='';
+ for(let r=e.r;r>=1;r--){const ms=e.m.filter(m=>m.r==r).sort((a,b)=>a.c-b.c);if(!ms.length)continue;
+  rot+=`<div class="card"><h3>Rotation ${r}</h3><div class="grid">`+ms.map(m=>`<div class="court"><div class="t">Terrain ${m.c} · niveau ${m.lv}</div>`+
+  [['a','ta'],['b','tb']].map(([s,t])=>`<button class="pl ${m.w&&m.w==m[s]?'win':''}" data-win="${e.id}:${m.id}:${s}">${dot(m[t])}${pn(m[s])}${m.w==m[s]?' · gagné':''}</button>`).join('')+'</div>').join('')+'</div>';
+  const rest=(e.rest[r]||[]).filter(id=>P(id));if(rest.length)rot+=`<p class="mut" style="margin:10px 0 0">Au repos : ${rest.map(pn).join(', ')}</p>`;rot+='</div>'}
+ const done=e.m.filter(m=>m.w).length;
+ return `<div class="card"><p class="mut">Chaque rotation remplit les terrains avec des enfants de même niveau et de couleurs différentes. L’appli fait d’abord jouer ceux qui ont le moins joué et évite de refaire les mêmes matchs. Touche le nom du gagnant pour donner le point à son équipe (touche encore pour annuler).</p>
+ <div class="row"><label class="row" style="gap:4px">Terrains <input type="number" min="1" max="30" value="${S.courts}" data-courts style="width:80px"></label>
+ <label class="row" style="gap:4px">Si pas d’adversaire du même niveau <select data-diff="${e.id}">${[[0,'ne pas faire jouer'],[1,'accepter ± 1 niveau'],[2,'accepter ± 2 niveaux']].map(([v,l])=>`<option value="${v}" ${e.diff==v?'selected':''}>${l}</option>`).join('')}</select></label></div>
+ <div class="row" style="margin-top:10px"><button data-act="gen:${e.id}">Rotation suivante</button><button class="sec" data-arm="undo:${e.id}" ${e.r?'':'disabled'}>Annuler la dernière rotation</button></div>
+ <p class="mut" style="margin-bottom:0">${e.m.length} match(s) programmé(s) · ${done} résultat(s) saisi(s)</p></div>`+(rot||'<p class="mut">Appuie sur « Rotation suivante » pour lancer les premiers matchs.</p>')}
+
+function vCl(){if(!S.events.length)return `<div class="card"><h2>Classement</h2><p class="mut">Ajoute une épreuve dans l’onglet « Épreuves » pour voir le classement.</p></div>`;
+ const R=withPos(ranking()),max=Math.max(1,...R.map(r=>r.tot));
+ return `<div class="card"><h2>Classement</h2>`+R.map(r=>`<div class="row" style="margin:10px 0;flex-wrap:nowrap"><span class="big" style="width:36px">${r.pos}</span>
+ <div style="flex:1"><div class="row" style="justify-content:space-between"><b>${dot(r.t.id)}${esc(tn(r.t))}</b><b>${r.tot} pt${r.tot>1?'s':''}</b></div>
+ <div style="height:12px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:4px"><div style="height:100%;width:${r.tot/max*100}%;background:${hex(r.t.color)};border-right:${r.tot?'1px solid rgba(0,0,0,.3)':'0'}"></div></div></div></div>`).join('')+`</div>
+ <div class="card scroll"><h3>Détail par épreuve</h3><table><thead><tr><th>Équipe</th>${S.events.map(e=>`<th>${esc(e.name)}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
+ R.map(r=>`<tr><td>${dot(r.t.id)}${esc(tn(r.t))}</td>${r.p.map(x=>`<td>${x}</td>`).join('')}<td><b>${r.tot}</b></td></tr>`).join('')+'</tbody></table></div>'}
+
+/* ---------- logique ---------- */
+function balance(){const pr=shuffle(S.players.filter(p=>p.present));
+ if(S.bal=='age')pr.sort((a,b)=>(a.year||9999)-(b.year||9999));else pr.sort((a,b)=>b.level-a.level);
+ const n=S.teams.length;pr.forEach((p,i)=>{const r=Math.floor(i/n),k=i%n;p.team=S.teams[r%2?n-1-k:k].id})}
+function gen(e){const pr=S.players.filter(p=>p.present&&T(p.team)),c={},met={};
+ e.m.forEach(m=>{c[m.a]=(c[m.a]||0)+1;c[m.b]=(c[m.b]||0)+1;const k=key(m.a,m.b);met[k]=(met[k]||0)+1});
+ const order=shuffle(pr.slice()).sort((x,y)=>(c[x.id]||0)-(c[y.id]||0)),used=new Set(),picks=[];
+ for(const p of order){if(picks.length>=S.courts)break;if(used.has(p.id))continue;let best=null,bc=1e9;
+  for(const q of order){if(q.id==p.id||used.has(q.id)||q.team==p.team)continue;const d=Math.abs(p.level-q.level);if(d>e.diff)continue;
+   const cost=d*10+(met[key(p.id,q.id)]||0)*6+(c[q.id]||0)+Math.random();if(cost<bc){bc=cost;best=q}}
+  if(best){used.add(p.id);used.add(best.id);picks.push([p,best])}}
+ if(!picks.length){toast('Aucun match possible : vérifie les équipes et les niveaux, ou accepte un écart de niveau.');return}
+ const r=++e.r;picks.forEach(([a,b],i)=>e.m.push({id:S.nid++,a:a.id,b:b.id,ta:a.team,tb:b.team,lv:a.level==b.level?a.level:Math.min(a.level,b.level)+'-'+Math.max(a.level,b.level),c:i+1,r,w:null}));
+ e.rest[r]=pr.filter(p=>!used.has(p.id)).map(p=>p.id);save();render()}
+function addLines(txt){let n=0;txt.split(/\r?\n/).forEach(l=>{const tk=l.split(/[\t;,]+|\s+/).map(s=>s.trim()).filter(Boolean);if(!tk.length)return;
+ let year=null,lvl=3;const name=[];for(const t of tk){const y=!year&&yearOf(t);if(y){year=y;continue}if(year&&/^[1-5]$/.test(t)){lvl=+t;continue}name.push(t)}
+ if(!name.length)return;S.players.push({id:S.nid++,name:name.join(' '),year,level:lvl,present:true,team:null});n++});return n}
+function setTeams(n){while(S.teams.length<n){const id=Math.max(0,...S.teams.map(t=>t.id))+1;const free=COLORS.find(c=>!S.teams.some(t=>t.color==c[0]))||COLORS[0];S.teams.push({id,name:'',color:free[0]})}
+ if(S.teams.length>n){const gone=S.teams.slice(n).map(t=>t.id);S.teams=S.teams.slice(0,n);S.players.forEach(p=>{if(gone.includes(p.team))p.team=null})}}
+
+const ACT={
+ addPlayer(){const n=$('#nn').value.trim();if(!n){toast('Indique le nom du joueur.');return false}S.players.push({id:S.nid++,name:n,year:+$('#nd').value||null,level:+$('#nl').value,present:true,team:null});toast(n+' est inscrit(e).')},
+ paste(){const n=addLines($('#paste').value);if(!n){toast('Aucun joueur reconnu.');return false}toast(n+' joueur(s) ajouté(s).')},
+ delPlayer(id){S.players=S.players.filter(p=>p.id!=id)},
+ balance(){if(!S.players.some(p=>p.present)){toast('Inscris d’abord des joueurs présents.');return false}balance();toast('Équipes faites selon '+(S.bal=='age'?'les âges.':'les niveaux.'))},
+ startAdd(){adding=true},
+ editT(){editT=!editT},
+ newEv(type){const name=$('#evName').value.trim()||(type=='simple'?'Épreuve ':'Matchs niveau ')+(S.events.length+1);
+  const e={id:S.nid++,name,type,pts:{},m:[],r:0,rest:{},diff:0};S.events.push(e);S.ev=e.id;adding=false},
+ delEv(id){S.events=S.events.filter(e=>e.id!=id);S.ev=S.events.at(-1)?.id??null},
+ gen(id){gen(E(id));return false},
+ undo(id){const e=E(id);e.m=e.m.filter(m=>m.r!=e.r);delete e.rest[e.r];e.r=Math.max(0,e.r-1)},
+ resetAll(){S=fresh();adding=false},
+ copy(){const t=JSON.stringify(S);$('#io').value=t;navigator.clipboard?.writeText(t).then(()=>toast('Sauvegarde copiée.'),()=>toast('Sélectionne le texte et copie-le.'));return false},
+ import(){load($('#io').value);return false}};
+function load(txt){try{const d=JSON.parse(txt);if(!d.players||!d.teams||!d.events)throw 0;S=d;save();render();toast('Sauvegarde chargée.')}catch(e){toast('Texte de sauvegarde invalide.')}}
+function run(spec){const[a,arg]=spec.split(':');if(ACT[a](arg!=null&&!isNaN(arg)?+arg:arg)!==false){save();render()}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.tab){S.tab=d.tab;adding=false;save();render();scrollTo(0,0);return}
+ if(d.ev){S.ev=+d.ev;adding=false;save();render();return}
+ if(d.bal){S.bal=d.bal;save();render();return}
+ if(d.col){const[t,c]=d.col.split(':');T(+t).color=c;save();render();return}
+ if(d.add){const[ev,t,n]=d.add.split(':').map(Number),x=E(ev);x.pts[t]=Math.max(0,(x.pts[t]||0)+n);save();render();return}
+ if(d.win){const[ev,mid,s]=d.win.split(':'),m=E(+ev).m.find(m=>m.id==mid);m.w=m.w==m[s]?null:m[s];save();render();return}
+ if(d.act){run(d.act);return}
+ if(d.arm){if(b.classList.contains('armed')){run(d.arm);return}
+  b.classList.add('armed');d.txt=b.textContent;b.textContent='Confirmer ?';setTimeout(()=>{if(b.isConnected){b.classList.remove('armed');b.textContent=d.txt}},3000)}});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+ if(d.pp){P(+d.pp).present=el.checked;save();render();return}
+ if(d.pf){const[f,id]=d.pf.split(':'),p=P(+id);p[f]=f=='name'?el.value:(+el.value||null);save();if(f!='name')render();return}
+ if(d.mv){P(+d.mv).team=el.value?+el.value:null;save();render();return}
+ if('nteams' in d){setTeams(+el.value);save();render();return}
+ if(d.tc){T(+d.tc).color=el.value;save();render();return}
+ if(d.tname){T(+d.tname).name=el.value.trim();save();head();return}
+ if(d.evname){E(+d.evname).name=el.value.trim()||'Épreuve';save();render();return}
+ if(d.set){const[ev,t]=d.set.split(':').map(Number);E(ev).pts[t]=Math.max(0,+el.value||0);save();render();return}
+ if('courts' in d){S.courts=Math.max(1,+el.value||6);save();return}
+ if(d.diff){E(+d.diff).diff=+el.value;save();return}
+ if(el.id=='file'&&el.files[0])el.files[0].text().then(load)});
+render();
+}
+</script>
+</body></html>
