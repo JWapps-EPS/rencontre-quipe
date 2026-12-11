@@ -132,7 +132,7 @@ function vIns(){const pr=S.players.filter(p=>p.present).length;
  <button data-act="addPlayer">+ Inscrire</button></div>
  <details style="margin-top:12px"><summary>Coller une liste de joueurs</summary>
  <p class="mut">Une ligne par joueur : nom, puis année de naissance, puis niveau 1 à 5 si tu le connais. Un copier-coller depuis un tableur marche aussi.</p>
- <textarea id="paste" placeholder="Luca Chollier	2016	3&#10;Emma Ziolek	2017"></textarea><button data-act="paste" style="margin-top:8px">Ajouter la liste</button></details></div>
+ <textarea id="paste" placeholder="Hugo Martin	2015	3&#10;Inès Lefèvre	2018"></textarea><button data-act="paste" style="margin-top:8px">Ajouter la liste</button></details></div>
  <div class="card"><h2>Joueurs inscrits <span class="mut">${pr} présent(s) sur ${S.players.length}</span></h2>
  <p class="mut">Décoche « Présent » pour un absent : il ne sera pas placé dans les équipes ni dans les matchs. Niveau 1 = débutant, 5 = le plus fort.</p>
  ${S.players.length?`<div class="scroll"><table><thead><tr><th>Présent</th><th>Nom</th><th>Année</th><th>Niveau</th><th></th></tr></thead><tbody>`+
